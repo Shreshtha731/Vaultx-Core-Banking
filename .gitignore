@@ -1,0 +1,8 @@
+backend/target/
+*.class
+*.jar
+*.war
+*.log
+.idea/
+*.iml
+.DS_Store
