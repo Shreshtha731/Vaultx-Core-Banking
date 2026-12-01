@@ -7,9 +7,11 @@ import {
   Check,
   Copy,
   LogOut,
+  Moon,
   RefreshCw,
   RotateCw,
   ShieldCheck,
+  Sun,
 } from 'lucide-react';
 import {
   vaultxApi,
@@ -26,9 +28,11 @@ import {
 import './App.css';
 
 const TOKEN_STORAGE_KEY = 'vaultx_jwt_token';
+const MODE_STORAGE_KEY = 'vaultx_color_mode';
 
 type AuthTab = 'login' | 'register';
 type ActionTab = 'deposit' | 'withdraw' | 'transfer';
+type ColorMode = 'dark' | 'light';
 
 const THEME_KEYS: CardTheme[] = ['obsidian', 'cobalt', 'amber'];
 
@@ -56,6 +60,9 @@ export default function App() {
   const [token, setToken] = useState<string | null>(() =>
     localStorage.getItem(TOKEN_STORAGE_KEY),
   );
+  const [colorMode, setColorMode] = useState<ColorMode>(() =>
+    localStorage.getItem(MODE_STORAGE_KEY) === 'light' ? 'light' : 'dark',
+  );
   const [authTab, setAuthTab] = useState<AuthTab>('login');
   const [actionTab, setActionTab] = useState<ActionTab>('deposit');
   const [cardTheme, setCardTheme] = useState<CardTheme>('obsidian');
@@ -77,6 +84,16 @@ export default function App() {
   const [error, setError] = useState<string | null>(null);
   const [notice, setNotice] = useState<string | null>(null);
   const [copied, setCopied] = useState(false);
+
+  useEffect(() => {
+    document.documentElement.dataset.mode = colorMode;
+    document.documentElement.style.colorScheme = colorMode;
+    localStorage.setItem(MODE_STORAGE_KEY, colorMode);
+  }, [colorMode]);
+
+  const toggleColorMode = () => {
+    setColorMode((prev) => (prev === 'dark' ? 'light' : 'dark'));
+  };
 
   const handleSelectTheme = (next: CardTheme) => {
     setCardTheme(next);
@@ -223,9 +240,28 @@ export default function App() {
     setError(null);
   };
 
+  const modeToggleButton = (
+    <button
+      type="button"
+      className="secondary-btn mode-toggle-btn"
+      onClick={toggleColorMode}
+      aria-label={`Switch to ${colorMode === 'dark' ? 'light' : 'dark'} mode`}
+      title={`Switch to ${colorMode === 'dark' ? 'light' : 'dark'} mode`}
+    >
+      {colorMode === 'dark' ? <Sun size={15} /> : <Moon size={15} />}
+      <span>{colorMode === 'dark' ? 'Light' : 'Dark'}</span>
+    </button>
+  );
+
   if (!token) {
     return (
-      <div className="stage-backdrop" data-theme={cardTheme}>
+      <div
+        className="stage-backdrop"
+        data-theme={cardTheme}
+        data-mode={colorMode}
+      >
+        <div className="floating-mode-bar">{modeToggleButton}</div>
+
         <div className="auth-showcase">
           <motion.div
             className="auth-hero-pane"
@@ -376,7 +412,11 @@ export default function App() {
   }
 
   return (
-    <div className="stage-backdrop" data-theme={cardTheme}>
+    <div
+      className="stage-backdrop"
+      data-theme={cardTheme}
+      data-mode={colorMode}
+    >
       <div className="vaultx-shell">
         <header className="topbar glass-panel">
           <div className="brand-row">
@@ -406,6 +446,8 @@ export default function App() {
                 />
               ))}
             </div>
+
+            {modeToggleButton}
 
             <button
               type="button"
